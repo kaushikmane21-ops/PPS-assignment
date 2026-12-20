@@ -1,68 +1,91 @@
-#include <stdio.h>   // Standard I/O library: printf, scanf, FILE, fopen, fprintf, fgets, fclose
+/*
+ * Assignment 5 - AI Code Documentation & Final Integration
+ * Author  : Kaushik P. Mane | Roll No: 89 | Branch: AI-ML (Div F)
+ * Repo    : https://github.com/kaushikmane21-ops/PPS-assignment
+ *
+ * Purpose : Fully documented version of Assignment 3 created with AI-assisted
+ *           line-by-line comments to explain file pointers, modes, safe input
+ *           scansets, formatted file output, loops, and summary statistics.
+ */
+#include <stdio.h>   // Provides printf, scanf, FILE, fopen, fprintf, fgets, fclose
+#include <string.h>  // Provides strncpy for safe string copying
 
-int main() {
-    int n = 3;          // Total number of students whose records we will store
-    int rollNo;         // Holds one student's roll number (whole number)
-    char name[50];      // Holds one student's name (up to 49 characters + '\0')
-    float marks;        // Holds one student's marks (decimal number)
+int main(void) {
+    const int totalStudents = 3; // Fixed count of student records to store
+    int rollNo = 0;              // Stores current student's roll number
+    int topRoll = 0;             // Stores roll number of highest-scoring student
+    char name[50];               // Buffer for full name (max 49 chars + '\0')
+    char topName[50] = "";       // Buffer for top scorer's name (initialized empty)
+    float marks = 0.0f;          // Stores current student's marks (decimal value)
+    float sumMarks = 0.0f;       // Running total used to compute class average
+    float topMarks = -1.0f;      // Sentinel value lower than any valid mark (0-100)
 
-    /* ---------- STEP 1: WRITE MULTIPLE RECORDS TO A FILE ---------- */
+    /* ---------- STEP 1: WRITE STUDENT RECORDS TO FILE ---------- */
 
-    // FILE * is a pointer that tracks the file we are working with.
-    // fopen() opens "class_records.txt" in "w" (write) mode:
-    // it creates the file, or erases the old content if it already exists.
-    FILE *file = fopen("class_records.txt", "w");
+    // fopen() opens/creates "aiml_records.txt" in "w" (write/overwrite) mode.
+    FILE *file = fopen("aiml_records.txt", "w");
 
-    // fopen() returns NULL if it fails (e.g. no permission), so always check.
+    // Always verify the FILE pointer before writing to prevent crashes.
     if (file == NULL) {
-        printf("Error opening file for writing!\n");
-        return 1;       // Exit with a non-zero value to signal an error
+        printf("Error: Could not open 'aiml_records.txt' for writing.\n");
+        return 1; // Non-zero exit code signals a runtime error
     }
 
-    printf("--- Enter Details for %d Students ---\n", n);
+    printf("=== Enter Details for %d AI-ML Students ===\n", totalStudents);
 
-    // Loop runs once per student: i = 0, 1, 2
-    for (int i = 0; i < n; i++) {
-        printf("\nStudent %d:\n", i + 1);   // i + 1 so humans see 1, 2, 3
+    // Repeat input and file-write steps for each student (i = 0, 1, 2).
+    for (int i = 0; i < totalStudents; i++) {
+        printf("\nStudent %d:\n", i + 1); // Display 1-based numbering for users
 
-        printf("Enter Roll Number: ");
-        scanf("%d", &rollNo);               // %d reads an int; & gives the variable's address
+        printf("  Roll Number: ");
+        scanf("%d", &rollNo);            // & passes the memory address of rollNo
 
-        printf("Enter Name: ");
-        scanf("%49s", name);                // %s reads one word; 49 limits input to avoid overflow
+        printf("  Full Name  : ");
+        scanf(" %49[^\n]", name);        // Leading space skips '\n'; reads full line safely
 
-        printf("Enter Marks: ");
-        scanf("%f", &marks);                // %f reads a float
+        printf("  Marks      : ");
+        scanf("%f", &marks);             // %f reads a floating-point score
 
-        // fprintf works like printf but writes INTO the file instead of the screen.
-        // Each call adds one new line; %.2f prints marks with 2 decimals.
-        fprintf(file, "Roll: %d | Name: %s | Marks: %.2f\n", rollNo, name, marks);
+        sumMarks += marks;               // Accumulate marks for average calculation
+
+        // Track the highest score encountered so far and record student details.
+        if (marks > topMarks) {
+            topMarks = marks;
+            topRoll = rollNo;
+            strncpy(topName, name, sizeof(topName) - 1);
+            topName[sizeof(topName) - 1] = '\0'; // Guarantee null termination
+        }
+
+        // fprintf() writes formatted text into the file stream instead of stdout.
+        fprintf(file, "Roll: %-3d | Name: %-18s | Marks: %.2f\n", rollNo, name, marks);
     }
 
-    // fclose() saves everything and releases the file.
-    // Rule: every fopen() must have a matching fclose().
+    // Write a clean divider and summary line showing class average and topper.
+    fprintf(file, "-----------------------------------------------------\n");
+    fprintf(file, "Class Average: %.2f | Topper: %s (Roll %d, %.2f)\n",
+            sumMarks / totalStudents, topName, topRoll, topMarks);
+
+    // Always flush and close the file stream after writing is complete.
     fclose(file);
-    printf("\nAll 3 records successfully written to 'class_records.txt'!\n\n");
+    printf("\nAll %d records saved to 'aiml_records.txt'!\n\n", totalStudents);
 
-    /* ---------- STEP 2: READ ALL RECORDS BACK FROM THE FILE ---------- */
+    /* ---------- STEP 2: READ SAVED RECORDS BACK FROM FILE ---------- */
 
-    // Reopen the same file, this time in "r" (read) mode.
-    file = fopen("class_records.txt", "r");
+    // Reopen the same file in "r" (read-only) mode to verify saved contents.
+    file = fopen("aiml_records.txt", "r");
     if (file == NULL) {
-        printf("Error opening file for reading!\n");
+        printf("Error: Could not open 'aiml_records.txt' for reading.\n");
         return 1;
     }
 
-    printf("--- Reading Records from class_records.txt ---\n");
+    printf("=== Reading 'aiml_records.txt' ===\n");
+    char buffer[160]; // Temporary buffer holding one line at a time
 
-    char buffer[150];   // Temporary storage for one line read from the file
-
-    // fgets() reads one line (up to sizeof(buffer)-1 characters) into buffer.
-    // At end of file it returns NULL, which stops the loop.
+    // fgets() reads up to sizeof(buffer)-1 chars per line and returns NULL at EOF.
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
-        printf("%s", buffer);   // Line already contains '\n', so no extra one is needed
+        printf("%s", buffer); // Each line already ends with '\n'
     }
 
-    fclose(file);       // Close the file again when finished
-    return 0;           // 0 = program finished successfully
+    fclose(file); // Release the read handle cleanly
+    return 0;     // 0 indicates successful program execution
 }

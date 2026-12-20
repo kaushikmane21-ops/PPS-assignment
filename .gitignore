@@ -1,0 +1,6 @@
+# Compiled binaries & temporary output files
+*.exe
+*.out
+*.o
+student_profile.txt
+aiml_records.txt

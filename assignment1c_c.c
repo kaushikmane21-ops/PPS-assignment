@@ -1,15 +1,27 @@
+/*
+ * Assignment 1C - AI Coding Tutor: Infinite Loop Debugging
+ * Author  : Kaushik P. Mane | Roll No: 89 | Branch: AI-ML (Div F)
+ * Repo    : https://github.com/kaushikmane21-ops/PPS-assignment
+ *
+ * Fix applied (from buggy snippet):
+ *   - Replaced `countdown++` with `countdown--` so the loop condition
+ *     `countdown > 0` eventually becomes false and terminates cleanly.
+ * Enhancements:
+ *   - Updated starting value to 6 and reports total iterations completed.
+ */
 #include <stdio.h>
 
-/* Snippet C - Infinite loop fixed:
-   count++ made count grow forever, so "count > 0" never became false.
-   count-- makes it move toward 0 and the loop ends. */
-int main() {
-    int count = 5;
-    printf("Starting countdown:\n");
-    while (count > 0) {
-        printf("Count: %d\n", count);
-        count--;
+int main(void) {
+    int countdown = 6;
+    int steps = 0;
+
+    printf("=== Launch Countdown Timer ===\n");
+    while (countdown > 0) {
+        printf("T-minus %d...\n", countdown);
+        countdown--;
+        steps++;
     }
-    printf("Done!\n");
+
+    printf("Lift off! Completed %d countdown steps.\n", steps);
     return 0;
 }

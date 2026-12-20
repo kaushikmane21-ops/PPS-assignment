@@ -1,46 +1,74 @@
+/*
+ * Assignment 3 - Storing Multiple Records in a File
+ * Author  : Kaushik P. Mane | Roll No: 89 | Branch: AI-ML (Div F)
+ * Repo    : https://github.com/kaushikmane21-ops/PPS-assignment
+ *
+ * Objective: Collect multiple student entries with a for loop, persist them
+ *            into `aiml_records.txt`, and read all entries back.
+ * Enhancements:
+ *   - Supports full names containing spaces (` %49[^\n]`).
+ *   - Computes class average and identifies the top scorer automatically.
+ */
 #include <stdio.h>
+#include <string.h>
 
-int main() {
-    int n = 3;          // Number of students
-    int rollNo;
+int main(void) {
+    const int totalStudents = 3;
+    int rollNo = 0;
+    int topRoll = 0;
     char name[50];
-    float marks;
+    char topName[50] = "";
+    float marks = 0.0f;
+    float sumMarks = 0.0f;
+    float topMarks = -1.0f;
 
-    /* STEP 1: WRITE MULTIPLE RECORDS TO A FILE */
-    FILE *file = fopen("class_records.txt", "w");
+    /* STEP 1: WRITE MULTIPLE RECORDS TO FILE */
+    FILE *file = fopen("aiml_records.txt", "w");
     if (file == NULL) {
-        printf("Error opening file for writing!\n");
+        printf("Error: Could not open 'aiml_records.txt' for writing.\n");
         return 1;
     }
 
-    printf("--- Enter Details for %d Students ---\n", n);
-    for (int i = 0; i < n; i++) {
+    printf("=== Enter Details for %d AI-ML Students ===\n", totalStudents);
+    for (int i = 0; i < totalStudents; i++) {
         printf("\nStudent %d:\n", i + 1);
 
-        printf("Enter Roll Number: ");
+        printf("  Roll Number: ");
         scanf("%d", &rollNo);
 
-        printf("Enter Name: ");
-        scanf("%49s", name);
+        printf("  Full Name  : ");
+        scanf(" %49[^\n]", name);
 
-        printf("Enter Marks: ");
+        printf("  Marks      : ");
         scanf("%f", &marks);
 
-        fprintf(file, "Roll: %d | Name: %s | Marks: %.2f\n", rollNo, name, marks);
+        sumMarks += marks;
+        if (marks > topMarks) {
+            topMarks = marks;
+            topRoll = rollNo;
+            strncpy(topName, name, sizeof(topName) - 1);
+            topName[sizeof(topName) - 1] = '\0';
+        }
+
+        fprintf(file, "Roll: %-3d | Name: %-18s | Marks: %.2f\n", rollNo, name, marks);
     }
 
+    fprintf(file, "-----------------------------------------------------\n");
+    fprintf(file, "Class Average: %.2f | Topper: %s (Roll %d, %.2f)\n",
+            sumMarks / totalStudents, topName, topRoll, topMarks);
     fclose(file);
-    printf("\nAll 3 records successfully written to 'class_records.txt'!\n\n");
 
-    /* STEP 2: READ ALL RECORDS BACK FROM THE FILE */
-    file = fopen("class_records.txt", "r");
+    printf("\nAll %d records saved to 'aiml_records.txt'!\n\n", totalStudents);
+
+    /* STEP 2: READ ALL RECORDS BACK FROM FILE */
+    file = fopen("aiml_records.txt", "r");
     if (file == NULL) {
-        printf("Error opening file for reading!\n");
+        printf("Error: Could not open 'aiml_records.txt' for reading.\n");
         return 1;
     }
 
-    printf("--- Reading Records from class_records.txt ---\n");
-    char buffer[150];
+    printf("=== Reading 'aiml_records.txt' ===\n");
+    char buffer[160];
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
         printf("%s", buffer);
     }
